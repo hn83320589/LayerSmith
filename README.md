@@ -130,3 +130,7 @@ dotnet run -c Release --project tools/LayerSmith.Samples -- benchmark           
 ## 使用的套件
 
 Clipper2 2.0.0（Boost 1.0）、OpenTK.GLControl 4.0.2（MIT）、xunit.v3 4.0.4（Apache 2.0，僅測試使用）。
+
+## 授權
+
+本專案採用 [MIT 授權](LICENSE)。使用的套件各依其原授權。
