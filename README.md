@@ -63,7 +63,7 @@ dotnet run -c Release --project tools/LayerSmith.Samples -- benchmark           
 - Core 與 Presenters 不引用任何 UI 組件，由測試檢查。
 - 只有多邊形的布林與偏移使用 Clipper2，並封裝在 `Region`；其餘演算法皆自行實作。
 
-設計決定與理由見 [系統分析與架構](docs/01-系統分析與架構.md)，驗收結果見 [測試報告](docs/03-測試報告.md)。
+設計決定與理由見 [系統分析與架構](docs/01-系統分析與架構.md)，驗收結果見 [測試報告](docs/03-測試報告.md)。想從頭理解程式或學習其中的演算法，請由[教學文件](docs/tutorial/00-index.md)開始。
 
 ## 演算法
 
