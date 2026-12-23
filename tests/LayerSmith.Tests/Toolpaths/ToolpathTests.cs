@@ -361,6 +361,20 @@ public class SupportTests
     }
 
     [Fact]
+    public void SlopeSupport_IsContinuousAndHasLines()
+    {
+        // 60° 斜面，高 15：頂端外伸 25.98。底層的支撐應是一整片，而非每層一條細帶。
+        var layers = TestSlices.Generate(ModelFactory.Overhang(60), Settings).Paths;
+        double reach = 15 * Math.Tan(Math.PI / 3), step = 0.2 * Math.Tan(Math.PI / 3);
+        var bottom = layers[0];
+        Assert.Single(bottom.Support.Rings);
+        double width = reach - step / 2 - step / 2 - 0.8; // 頂層切面到底層切面，再扣 0.8。
+        Assert.Equal(width * 20, bottom.Support.AreaMm2, 1);
+        double length = bottom.Paths.Where(p => p.Kind == PathKind.Support).Sum(p => PlaneGeometry.LengthMm(p.Points, false));
+        Assert.Equal(7 * (width - 0.45), length, 1); // 線距 2.5 mm、寬 20 mm：y = 2.5 … 17.5 共 7 條。
+    }
+
+    [Fact]
     public void TinySupportArea_IsReported()
     {
         // 支撐區域 2 × 0.6 mm，內縮後沒有線通過（線距 2.5 mm，位置避開 0）。

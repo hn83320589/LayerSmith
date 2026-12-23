@@ -10,6 +10,9 @@ public enum PathKind
     Solid,
     Infill,
     Support,
+
+    /// <summary>讀回他牌 G-code 時無法辨識的種類。</summary>
+    Unclassified,
 }
 
 /// <summary>尚未排序的列印路徑。Group 為所屬島嶼，同一島嶼盡量連續列印；支撐固定為 −1。</summary>

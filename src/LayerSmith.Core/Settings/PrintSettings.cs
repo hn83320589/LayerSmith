@@ -57,12 +57,6 @@ public sealed record PrintSettings
 
         return errors;
 
-        void Range(double value, double min, double max, string name)
-        {
-            if (!(value >= min && value <= max))
-            {
-                errors.Add($"{name}必須介於 {min} 到 {max}，目前為 {value}。");
-            }
-        }
+        void Range(double value, double min, double max, string name) => Check.Range(errors, value, min, max, name);
     }
 }
