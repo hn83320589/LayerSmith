@@ -124,6 +124,17 @@ public class SliceJobTests : FolderTest
         Assert.NotNull(SliceJob.Run(Request(ModelFactory.Box(default, new(20, 20, 0.1)))).ExportError);
 
     [Fact]
+    public void SmallOverhang_WithoutSupport_IsListed()
+    {
+        // 側面凸出 1 × 0.9 mm 的小塊：扣掉 0.2 mm 後懸空 0.72 mm²。
+        var mesh = ModelFactory.Combine(ModelFactory.Cube(20), ModelFactory.Box(new(19, 5, 10), new(21, 5.9, 12)));
+        var issue = Assert.Single(SliceJob.Run(Request(mesh)).Issues);
+        Assert.Equal(SliceIssueKind.SmallOverhang, issue.Kind);
+        Assert.Contains("0.72", issue.Message);
+        Assert.False(issue.BlocksExport);
+    }
+
+    [Fact]
     public void ThinWalls_ListLayersAndAreas()
     {
         var issue = Assert.Single(SliceJob.Run(Request(ModelFactory.ThinWall())).Issues);

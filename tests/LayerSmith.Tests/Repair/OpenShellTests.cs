@@ -74,7 +74,7 @@ public class OpenShellTests
     }
 
     [Theory]
-    [InlineData(5, 20, false)] // 漏斗：上寬下窄
+    [InlineData(5, 20, false)] // 上寬下窄
     [InlineData(5, 20, true)]
     [InlineData(20, 5, false)]
     [InlineData(20, 5, true)]
@@ -88,6 +88,16 @@ public class OpenShellTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
+    public void OpenFunnelWithSpout_KeepsItsCrossSection(bool flipped)
+    {
+        var model = MeshRepairer.Repair(Lathe(flipped, new(0, 0, 0), (3, 0), (3, 15), (25, 20)));
+        AssertSection(model, 7, 3);
+        AssertSection(model, 17.5, 14);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
     public void OpenFlare_KeepsItsCrossSection(bool flipped)
     {
         var model = MeshRepairer.Repair(Lathe(flipped, new(0, 0, 0), (4, 0), (5, 10), (9, 16), (25, 20)));
@@ -95,6 +105,51 @@ public class OpenShellTests
         AssertSection(model, 13, 7);
         AssertSection(model, 18, 17);
     }
+
+    [Fact]
+    public void SplitModels_AreEitherJoinedCorrectlyOrBlocked()
+    {
+        int joined = 0, total = 0;
+        Property.Check(404, 150, random =>
+        {
+            // 沿任意平面把模型的面分成兩群，其中一群錯開 0.02 mm，再隨機整體翻面。
+            var solid = RandomShapes.Solid(random);
+            if (random.Next(2) == 0)
+            {
+                solid = ModelFactory.Inverted(solid);
+            }
+
+            Vec3 Direction() => new Vec3(random.Range(-1, 1), random.Range(-1, 1), random.Range(-1, 1)).Normalized();
+            var normal = Direction();
+            double middle = Vec3.Dot(solid.ComputeBounds().Center, normal);
+            var sides = solid.Triangles.ToLookup(t =>
+                Vec3.Dot(solid.Vertices[t.A] + solid.Vertices[t.B] + solid.Vertices[t.C], normal) / 3 > middle);
+            var shift = Direction() * 0.02;
+            var split = ModelFactory.Combine(
+                new Mesh(solid.Vertices, [.. sides[false]]), new Mesh(Array.ConvertAll(solid.Vertices, v => v + shift), [.. sides[true]]));
+            var model = MeshRepairer.Repair(split);
+            var whole = MeshRepairer.Repair(solid);
+            var bounds = solid.ComputeBounds();
+            for (int i = 1; i < 8; i++)
+            {
+                double z = bounds.Min.Z + bounds.Size.Z * (i + random.Range(-0.3, 0.3)) / 8;
+                var actual = Slicer.SliceAt(model, z);
+                total++;
+                if (actual.OpenGaps.Count > 0)
+                {
+                    continue; // 該層列為錯誤，禁止輸出。
+                }
+
+                joined++;
+                double below = Slicer.SliceAt(whole, z - 0.03).Region.AreaMm2, at = Slicer.SliceAt(whole, z).Region.AreaMm2, above = Slicer.SliceAt(whole, z + 0.03).Region.AreaMm2;
+                double tolerance = 0.03 * PerimeterMm(Slicer.SliceAt(whole, z).Region) + 2 * Math.Max(Math.Abs(above - at), Math.Abs(at - below)) + 0.01;
+                Assert.True(Math.Abs(actual.Region.AreaMm2 - at) <= tolerance, $"z={z}：應為 {at} ± {tolerance}，實際 {actual.Region.AreaMm2}");
+            }
+        });
+        Assert.True(joined > total * 0.8, $"只有 {joined}/{total} 層成功接合");
+    }
+
+    private static double PerimeterMm(Region region) => region.Rings.Sum(r => PlaneGeometry.LengthMm(r, true));
 
     private static void AssertJoined(RepairedModel model, double area)
     {

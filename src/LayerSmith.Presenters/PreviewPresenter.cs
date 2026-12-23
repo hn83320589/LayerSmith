@@ -93,7 +93,8 @@ public sealed class PreviewPresenter
         LayerCut? cut = _progress >= 1 ? null : CutAt(layer, _progress);
         _view.ShowSliders(_layer, _progress);
         _view.ShowLayer(
-            new LayerView(layer, width, cut, Outline(paths?.Thin?.Region), Outline(paths?.Unsupported?.Region)),
+            new LayerView(layer, width, cut, Outline(paths?.Thin?.Region),
+                [.. Outline(paths?.Unsupported?.Region), .. Outline(paths?.Ignored?.Region)]),
             string.Create(CultureInfo.InvariantCulture,
                 $"第 {layer.Index} 層（共 {content.Plan.Layers.Count} 層）  高度 {layer.Z / GridPoint.UnitsPerMm:0.00} mm  進度 {_progress * 100:0}%"));
     }

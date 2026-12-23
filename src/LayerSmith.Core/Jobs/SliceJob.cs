@@ -25,6 +25,7 @@ public enum SliceIssueKind
     ThinWall,
     SharpCorner,
     MissingSupport,
+    SmallOverhang,
     JoinedGap,
 }
 
@@ -180,6 +181,8 @@ internal static class SliceIssues
             m => $"{Ranges(m)}的尖角太細，尖端印不出來（單層最多 {Largest(m)} mm²）。");
         Add(SliceIssueKind.MissingSupport, [.. toolpaths.Where(t => t.Unsupported is not null).Select(t => new LayerMeasure(t.Layer, t.Unsupported!.AreaMm2))],
             m => $"{Ranges(m)}有太小而放不下支撐線的區域（單層最多 {Largest(m)} mm²）。");
+        Add(SliceIssueKind.SmallOverhang, [.. toolpaths.Where(t => t.Ignored is not null).Select(t => new LayerMeasure(t.Layer, t.Ignored!.AreaMm2))],
+            m => $"{Ranges(m)}有很小的懸空處，合計不到 {SupportGenerator.MinOverhangAreaMm2} mm²，沒有加支撐（單層最多 {Largest(m)} mm²）。");
         Add(SliceIssueKind.JoinedGap, OpenGaps(slices, s => s.JoinedGaps),
             m => $"{Ranges(m)}的輪廓有細縫，已自動接合（最大 {Largest(m)} mm）。");
         return issues;

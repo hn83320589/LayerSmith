@@ -329,8 +329,12 @@ public class SupportTests
     [InlineData(1.21, true)]
     public void SmallOverhangs_AreIgnored(double reach, bool expected)
     {
-        var overhang = SupportGenerator.Overhang(Region.Rectangle(0, 0, 10 + reach, 1), Region.Rectangle(0, 0, 10, 1), Settings);
-        Assert.Equal(expected, !overhang.IsEmpty);
+        var below = Region.Rectangle(0, 0, 10, 1);
+        var slices = new[] { below, below, below, Region.Rectangle(0, 0, 10 + reach, 1) }
+            .Select(r => new LayerSmith.Core.Slicing.SliceResult(r, [], [])).ToArray();
+        var layers = ToolpathGenerator.Generate(slices, Settings);
+        Assert.Equal(expected, !layers[1].Support.IsEmpty);
+        Assert.Equal(expected ? 0 : reach - 0.2, layers[3].Ignored?.AreaMm2 ?? 0, 6);
     }
 
     [Fact]
@@ -372,6 +376,39 @@ public class SupportTests
         Assert.Equal(width * 20, bottom.Support.AreaMm2, 1);
         double length = bottom.Paths.Where(p => p.Kind == PathKind.Support).Sum(p => PlaneGeometry.LengthMm(p.Points, false));
         Assert.Equal(7 * (width - 0.45), length, 1); // 線距 2.5 mm、寬 20 mm：y = 2.5 … 17.5 共 7 條。
+    }
+
+    [Theory]
+    [InlineData(60, 0.2)]
+    [InlineData(60, 0.1)]
+    [InlineData(60, 0.05)]
+    [InlineData(50, 0.1)]
+    public void SlopeSupport_DoesNotDependOnLayerHeight(double degrees, double layerHeight)
+    {
+        // 寬 10 mm 的斜面：層高越小，每層懸空越窄，單層可能不到 1 mm²，但整片斜面仍然需要支撐。
+        double reach = 15 * Math.Tan(degrees * Math.PI / 180);
+        var mesh = ModelFactory.Prism([(0, 0), (15, 0), (15 + reach, 15), (0, 15)], 0, 10);
+        var layers = TestSlices.Generate(mesh, new PrintSettings { FirstLayerHeight = layerHeight, LayerHeight = layerHeight }).Paths;
+        Assert.Equal((reach - 0.8) * 10, layers[0].Support.AreaMm2, tolerance: 6);
+        Assert.Contains(layers[0].Paths, p => p.Kind == PathKind.Support);
+        Assert.All(layers, l => Assert.Null(l.Ignored));
+    }
+
+    [Theory]
+    [InlineData(3, 0.27)] // 每層 0.3 × 0.3 mm，共 3 層：合計不足 1 mm²
+    [InlineData(20, 0)] // 每層一樣小，但連續 20 層
+    public void SmallOverhangs_AreJudgedByTheirTotalAndNeverSilent(int steps, double ignored)
+    {
+        // 直柱旁伸出一道窄階梯，每層往外多 0.5 mm；扣掉 h·tan 45° 後每層懸空 0.3 mm。
+        var slices = Enumerable.Range(0, 30 + steps).Select(i =>
+        {
+            var body = Region.Rectangle(0, 0, 10, 10);
+            int k = i - 9;
+            return new LayerSmith.Core.Slicing.SliceResult(k <= 0 ? body : body.Union(Region.Rectangle(9, 4, 10 + 0.5 * Math.Min(k, steps), 4.3)), [], []);
+        }).ToArray();
+        var layers = ToolpathGenerator.Generate(slices, Settings);
+        Assert.Equal(ignored, layers.Sum(l => l.Ignored?.AreaMm2 ?? 0), 6);
+        Assert.Equal(ignored == 0, layers.Any(l => !l.Support.IsEmpty));
     }
 
     [Fact]

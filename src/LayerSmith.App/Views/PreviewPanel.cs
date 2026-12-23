@@ -94,7 +94,7 @@ internal sealed class PreviewPanel : UserControl, IPreviewView
     {
         var legend = Ui.Row([
             .. Theme.Kinds.SelectMany(k => Entry(Theme.ColorOf(k), Theme.NameOf(k))),
-            .. Entry(Theme.ThinArea, "印不出的薄處"), .. Entry(Theme.UnsupportedArea, "放不下支撐"),
+            .. Entry(Theme.ThinArea, "印不出的薄處"), .. Entry(Theme.UnsupportedArea, "沒有支撐的懸空"),
         ]);
         legend.Margin = new Padding(6, 0, 0, 8);
         return legend;

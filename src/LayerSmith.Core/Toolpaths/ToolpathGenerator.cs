@@ -19,13 +19,13 @@ public static class ToolpathGenerator
         IReadOnlyList<SliceResult> slices, PrintSettings settings, ParallelOptions? options = null, Action? layerDone = null)
     {
         options ??= new ParallelOptions();
-        var support = settings.SupportEnabled
+        var (support, ignored) = settings.SupportEnabled
             ? SupportGenerator.Generate(slices, settings, options)
-            : Enumerable.Repeat(Region.Empty, slices.Count).ToArray();
+            : (Enumerable.Repeat(Region.Empty, slices.Count).ToArray(), new UnsupportedArea?[slices.Count]);
         var result = new LayerToolpaths[slices.Count];
         Parallel.For(0, slices.Count, options, i =>
         {
-            result[i] = GenerateLayer(slices, i, support[i], settings);
+            result[i] = GenerateLayer(slices, i, support[i], settings) with { Ignored = ignored[i] };
             layerDone?.Invoke();
         });
         IgnoreMissesAboveSupport(result);
