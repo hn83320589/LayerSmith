@@ -1,4 +1,5 @@
 using LayerSmith.Core.Geometry;
+using LayerSmith.Core.Import;
 
 namespace LayerSmith.Core.Repair;
 
@@ -12,6 +13,11 @@ public static class MeshRepairer
 
     public static RepairedModel Repair(Mesh source, CancellationToken cancellation = default)
     {
+        if (!source.Vertices.All(v => v.IsWithin(ModelImporter.MaxCoordinateMm)))
+        {
+            throw new ArgumentException($"模型座標無效，或超過 {ModelImporter.MaxCoordinateMm} mm。", nameof(source));
+        }
+
         var issues = new List<MeshIssue>();
         var (vertices, map) = VertexWelder.Weld(source.Vertices, WeldToleranceMm);
         int merged = source.Vertices.Length - vertices.Length;
@@ -191,6 +197,12 @@ public static class MeshRepairer
         {
             issues.Add(new(IssueKind.OverlappingShells, IssueStatus.Information, nesting.OverlappingPairs,
                 $"有 {nesting.OverlappingPairs} 組部分互相重疊，列印時會合併成一體。", []));
+        }
+
+        if (nesting.HasAmbiguousCore)
+        {
+            issues.Add(new(IssueKind.AmbiguousNesting, IssueStatus.NotFixed, 1,
+                "有實體位於兩個互相重疊的空腔之中，該實體不會被列印。", []));
         }
 
         return result;

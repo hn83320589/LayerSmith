@@ -33,7 +33,13 @@ public static class ObjReader
                 double x = ParseCoordinate(ref tokens, lineNumber);
                 double y = ParseCoordinate(ref tokens, lineNumber);
                 double z = ParseCoordinate(ref tokens, lineNumber);
-                vertices.Add(new Vec3(x, y, z) * scale);
+                var p = new Vec3(x, y, z) * scale;
+                if (!p.IsWithin(ModelImporter.MaxCoordinateMm))
+                {
+                    throw new ModelFormatException($"OBJ 第 {lineNumber} 行的座標超過 {ModelImporter.MaxCoordinateMm} mm。");
+                }
+
+                vertices.Add(p);
             }
             else if (keyword.SequenceEqual("f"))
             {

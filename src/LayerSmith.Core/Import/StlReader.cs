@@ -82,13 +82,13 @@ public static class StlReader
                 var p = new Vec3(
                     BinaryPrimitives.ReadSingleLittleEndian(facet[(v * 12)..]),
                     BinaryPrimitives.ReadSingleLittleEndian(facet[(v * 12 + 4)..]),
-                    BinaryPrimitives.ReadSingleLittleEndian(facet[(v * 12 + 8)..]));
-                if (!p.IsFinite)
+                    BinaryPrimitives.ReadSingleLittleEndian(facet[(v * 12 + 8)..])) * scale;
+                if (!p.IsWithin(ModelImporter.MaxCoordinateMm))
                 {
-                    throw new ModelFormatException($"第 {i + 1} 個三角形含有無效的座標（NaN 或無限大）。");
+                    throw new ModelFormatException($"第 {i + 1} 個三角形的座標無效，或超過 {ModelImporter.MaxCoordinateMm} mm。");
                 }
 
-                vertices[i * 3 + v] = p * scale;
+                vertices[i * 3 + v] = p;
             }
         }
 
@@ -153,7 +153,13 @@ public static class StlReader
                 for (int i = 0; i < 3; i++)
                 {
                     Expect("vertex");
-                    _vertices.Add(new Vec3(Number(), Number(), Number()) * scale);
+                    var p = new Vec3(Number(), Number(), Number()) * scale;
+                    if (!p.IsWithin(ModelImporter.MaxCoordinateMm))
+                    {
+                        throw new ModelFormatException($"STL 第 {_line} 行的座標超過 {ModelImporter.MaxCoordinateMm} mm。");
+                    }
+
+                    _vertices.Add(p);
                 }
 
                 Expect("endloop");

@@ -13,6 +13,9 @@ public static class ModelImporter
 {
     public const double MillimetersPerInch = 25.4;
 
+    /// <summary>座標上限 100 公尺。遠大於任何列印範圍，並確保後續整數座標運算不會溢位。</summary>
+    public const double MaxCoordinateMm = 100_000;
+
     public static Mesh Load(string path, LengthUnit unit = LengthUnit.Millimeter)
     {
         string extension = Path.GetExtension(path).ToLowerInvariant();

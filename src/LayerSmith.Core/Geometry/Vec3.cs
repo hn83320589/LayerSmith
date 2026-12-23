@@ -9,7 +9,8 @@ public readonly record struct Vec3(double X, double Y, double Z)
 
     public double LengthSquared => X * X + Y * Y + Z * Z;
     public double Length => Math.Sqrt(LengthSquared);
-    public bool IsFinite => double.IsFinite(X) && double.IsFinite(Y) && double.IsFinite(Z);
+    /// <summary>各分量皆為有限值，且絕對值不超過 limit；NaN 一律不成立。</summary>
+    public bool IsWithin(double limit) => Math.Abs(X) <= limit && Math.Abs(Y) <= limit && Math.Abs(Z) <= limit;
 
     public Vec3 Normalized()
     {

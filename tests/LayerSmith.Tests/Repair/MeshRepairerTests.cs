@@ -279,6 +279,15 @@ public class MeshRepairerTests
     public void AllDegenerateModel_IsRejected() => Assert.Throws<InvalidOperationException>(() =>
         MeshRepairer.Repair(new Mesh([new(0, 0, 0), new(1, 0, 0)], [new(0, 1, 1)])));
 
+    [Theory]
+    [InlineData(double.NaN)]
+    [InlineData(1e30)]
+    public void InvalidCoordinates_AreRejected(double value)
+    {
+        var cube = ModelFactory.Cube(1);
+        Assert.Throws<ArgumentException>(() => MeshRepairer.Repair(new Mesh([.. cube.Vertices[..7], new(value, 0, 0)], cube.Triangles)));
+    }
+
     [Fact]
     public void EdgeIds_AreSharedByNeighbours()
     {

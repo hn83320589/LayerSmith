@@ -14,6 +14,7 @@ public enum IssueKind
     MultipleShells,
     CavityShell,
     OverlappingShells,
+    AmbiguousNesting,
 }
 
 public enum IssueStatus

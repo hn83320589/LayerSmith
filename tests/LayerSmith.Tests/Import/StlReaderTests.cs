@@ -151,6 +151,17 @@ public class StlReaderTests
     }
 
     [Fact]
+    public void AbsurdlyLargeCoordinates_AreRejected()
+    {
+        byte[] data = StlWriter.ToBinary(Cube);
+        BinaryPrimitives.WriteSingleLittleEndian(data.AsSpan(84 + 12), 1e30f);
+        Assert.Contains("100000 mm", Assert.Throws<ModelFormatException>(() => StlReader.Read(data)).Message);
+        string ascii = StlWriter.ToAscii(Cube).Replace("vertex 20", "vertex 1e30");
+        Assert.Contains("100000 mm", Assert.Throws<ModelFormatException>(() => StlReader.Read(Ascii(ascii))).Message);
+        Assert.Throws<ModelFormatException>(() => ObjReader.Read(Ascii("v 1e30 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n")));
+    }
+
+    [Fact]
     public void Binary_WithTrailingBytes_IsAccepted()
     {
         byte[] data = [.. StlWriter.ToBinary(Cube), 1, 2, 3];
