@@ -1,0 +1,6 @@
+* text=auto
+*.cs text eol=crlf
+*.stl binary
+*.obj text eol=lf
+*.gcode text eol=lf
+*.png binary
