@@ -1,4 +1,5 @@
 using LayerSmith.Core.Geometry;
+using LayerSmith.Core.Import;
 using LayerSmith.Core.Repair;
 using LayerSmith.Reference;
 using LayerSmith.Samples;
@@ -276,7 +277,7 @@ public class MeshRepairerTests
     }
 
     [Fact]
-    public void AllDegenerateModel_IsRejected() => Assert.Throws<InvalidOperationException>(() =>
+    public void AllDegenerateModel_IsRejected() => Assert.Throws<ModelFormatException>(() =>
         MeshRepairer.Repair(new Mesh([new(0, 0, 0), new(1, 0, 0)], [new(0, 1, 1)])));
 
     [Theory]

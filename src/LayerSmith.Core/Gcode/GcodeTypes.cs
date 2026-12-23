@@ -2,7 +2,7 @@ using LayerSmith.Core.Toolpaths;
 
 namespace LayerSmith.Core.Gcode;
 
-public sealed class GcodeFormatException(string message) : Exception(message);
+public sealed class GcodeFormatException(string message) : UserInputException(message);
 
 /// <summary>註解標記。種類名稱沿用 Cura 的寫法，常見檢視器可直接辨識並著色。</summary>
 internal static class GcodeMarkers

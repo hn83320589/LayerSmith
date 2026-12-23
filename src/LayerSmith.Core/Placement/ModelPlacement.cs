@@ -27,16 +27,30 @@ public sealed record ModelPlacement(double X, double Y)
     /// <summary>旋轉模型，使目前朝向 worldNormal 的面貼平底板。</summary>
     public ModelPlacement LayFlat(Vec3 worldNormal) => this with { Rotation = Rotation.Then(Rotation3.FaceDown(worldNormal)) };
 
-    public Mesh Apply(Mesh mesh)
+    /// <summary>計算此模型由原始座標到底板座標的變換。</summary>
+    public PlacementTransform TransformOf(Mesh mesh)
     {
-        var turned = mesh.Map(v => Rotation.Apply(v) * Scale);
-        var bounds = turned.ComputeBounds();
-        var offset = new Vec3(X - bounds.Center.X, Y - bounds.Center.Y, -bounds.Min.Z);
-        for (int i = 0; i < turned.Vertices.Length; i++)
+        var turned = new PlacementTransform(Rotation, Scale, default);
+        var bounds = Bounds3.Empty;
+        foreach (var t in mesh.Triangles)
         {
-            turned.Vertices[i] += offset;
+            bounds = bounds.Include(turned.Apply(mesh.Vertices[t.A])).Include(turned.Apply(mesh.Vertices[t.B])).Include(turned.Apply(mesh.Vertices[t.C]));
         }
 
-        return turned;
+        return turned with { Offset = new Vec3(X - bounds.Center.X, Y - bounds.Center.Y, -bounds.Min.Z) };
     }
+
+    public Mesh Apply(Mesh mesh)
+    {
+        var transform = TransformOf(mesh);
+        return mesh.Map(transform.Apply);
+    }
+}
+
+/// <summary>旋轉、等比縮放、平移，依此順序套用。</summary>
+public readonly record struct PlacementTransform(Rotation3 Rotation, double Scale, Vec3 Offset)
+{
+    public Vec3 Apply(Vec3 local) => Rotation.Apply(local) * Scale + Offset;
+
+    public Vec3 ToLocal(Vec3 world) => Rotation.Undo(world - Offset) * (1 / Scale);
 }

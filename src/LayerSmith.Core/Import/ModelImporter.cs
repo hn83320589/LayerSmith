@@ -16,10 +16,12 @@ public static class ModelImporter
     /// <summary>座標上限 100 公尺。遠大於任何列印範圍，並確保後續整數座標運算不會溢位。</summary>
     public const double MaxCoordinateMm = 100_000;
 
+    public static bool IsSupported(string path) => Path.GetExtension(path).ToLowerInvariant() is ".stl" or ".obj";
+
     public static Mesh Load(string path, LengthUnit unit = LengthUnit.Millimeter)
     {
         string extension = Path.GetExtension(path).ToLowerInvariant();
-        if (extension is not (".stl" or ".obj"))
+        if (!IsSupported(path))
         {
             throw new ModelFormatException($"不支援的檔案格式「{extension}」，請使用 STL 或 OBJ。");
         }

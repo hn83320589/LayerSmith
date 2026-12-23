@@ -38,7 +38,7 @@ public static class MeshRepairer
 
         if (triangles.Length == 0)
         {
-            throw new InvalidOperationException("模型移除退化三角形後沒有剩下任何面。");
+            throw new ModelFormatException("模型移除退化三角形後沒有剩下任何面。");
         }
 
         cancellation.ThrowIfCancellationRequested();

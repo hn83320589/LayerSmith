@@ -483,4 +483,6 @@ $RECYCLE.BIN/
 
 # LayerSmith
 /artifacts/
-/samples/large-*.stl
+/samples/large-500k.stl
+# *.obj 規則是為了編譯產物；範例模型要保留。
+!/samples/*.obj

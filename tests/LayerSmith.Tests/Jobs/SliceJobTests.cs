@@ -1,3 +1,4 @@
+using LayerSmith.Core;
 using System.Diagnostics;
 using System.Globalization;
 using System.Security.Cryptography;
@@ -136,9 +137,9 @@ public class SliceJobTests : FolderTest
     public void InvalidInput_IsRejectedWithReason()
     {
         var request = Request(ModelFactory.Cube(5));
-        Assert.Throws<ArgumentException>(() => SliceJob.Run(request with { Models = [] }));
-        Assert.Contains("層高", Assert.Throws<ArgumentException>(() => SliceJob.Run(request with { Settings = new PrintSettings { LayerHeight = 0 } })).Message);
-        Assert.Contains("過大", Assert.Throws<ArgumentException>(() => SliceJob.Run(Request(ModelFactory.Cube(20_000)))).Message);
+        Assert.Throws<UserInputException>(() => SliceJob.Run(request with { Models = [] }));
+        Assert.Contains("層高", Assert.Throws<UserInputException>(() => SliceJob.Run(request with { Settings = new PrintSettings { LayerHeight = 0 } })).Message);
+        Assert.Contains("過大", Assert.Throws<UserInputException>(() => SliceJob.Run(Request(ModelFactory.Cube(20_000)))).Message);
         Assert.Throws<GcodeFormatException>(() => SliceJob.Run(request with { Printer = new PrinterProfile { StartGcode = "M104 S{oops}" } }));
     }
 

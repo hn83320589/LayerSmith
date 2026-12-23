@@ -9,7 +9,7 @@ public class ArchitectureTests
 {
     [Theory]
     [InlineData(typeof(Mesh))]
-    [InlineData(typeof(Presenters.IUiDispatcher))]
+    [InlineData(typeof(LayerSmith.Presenters.IUiDispatcher))]
     public void NonUiAssemblies_DoNotReferenceUiLibraries(Type marker)
     {
         string[] forbidden = ["System.Windows.Forms", "System.Drawing", "OpenTK", "PresentationCore", "PresentationFramework"];

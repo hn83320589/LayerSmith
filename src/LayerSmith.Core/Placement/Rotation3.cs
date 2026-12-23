@@ -9,6 +9,9 @@ public readonly record struct Rotation3(Vec3 AxisX, Vec3 AxisY, Vec3 AxisZ)
 
     public Vec3 Apply(Vec3 v) => AxisX * v.X + AxisY * v.Y + AxisZ * v.Z;
 
+    /// <summary>反向旋轉。三軸互相垂直，因此反矩陣就是轉置。</summary>
+    public Vec3 Undo(Vec3 v) => new(Vec3.Dot(AxisX, v), Vec3.Dot(AxisY, v), Vec3.Dot(AxisZ, v));
+
     /// <summary>先套用目前的旋轉，再套用 next。</summary>
     public Rotation3 Then(Rotation3 next)
     {

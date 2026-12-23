@@ -140,13 +140,13 @@ public static class SliceJob
     {
         if (request.Models.Count == 0)
         {
-            throw new ArgumentException("沒有可切片的模型。", nameof(request));
+            throw new UserInputException("沒有可切片的模型。");
         }
 
         string[] errors = [.. request.Settings.Validate(), .. request.Printer.Validate(), .. request.Material.Validate()];
         if (errors.Length > 0)
         {
-            throw new ArgumentException(string.Join("\n", errors), nameof(request));
+            throw new UserInputException(string.Join("\n", errors));
         }
 
         // 及早發現代換名稱錯誤，不要等切完才在輸出時失敗。
@@ -155,7 +155,7 @@ public static class SliceJob
 
         if (request.Models.Any(m => !(m.Mesh.ComputeBounds() is var b && b.Min.IsWithin(MaxExtentMm) && b.Max.IsWithin(MaxExtentMm))))
         {
-            throw new ArgumentException($"模型過大或位置過遠（超過 {MaxExtentMm} mm），請先確認單位與縮放比例。", nameof(request));
+            throw new UserInputException($"模型過大或位置過遠（超過 {MaxExtentMm} mm），請先確認單位與縮放比例。");
         }
     }
 }
