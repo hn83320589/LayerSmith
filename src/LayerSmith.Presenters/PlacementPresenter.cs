@@ -102,7 +102,11 @@ public sealed class PlacementPresenter
     }
 
     /// <summary>大型模型的重疊檢查需要時間，因此在背景執行；只採用最新一次的結果。</summary>
-    private void CheckPlacement() => Checking = CheckAsync();
+    private async void CheckPlacement()
+    {
+        Checking = CheckAsync();
+        await Checking; // 必須等待，未預期的錯誤才會送到畫面執行緒顯示，而不是無聲消失。
+    }
 
     private async Task CheckAsync()
     {
