@@ -14,6 +14,10 @@ Windows 桌面程式（.NET 10、WinForms），完全離線，不需安裝資料
 
 ![切片與預覽](docs/images/3-preview.png)
 
+**輸出的 G-code 在 PrusaSlicer 2.9.8 檢視器中開啟**：124 層與路徑種類都正確辨識，綠色為支撐（[`samples/t-cantilever.gcode`](samples/t-cantilever.gcode)）
+
+![在 PrusaSlicer 中開啟](docs/images/4-prusaslicer.png)
+
 ## 使用方式
 
 1. 到 [Actions](https://github.com/hn83320589/LayerSmith/actions/workflows/ci.yml?query=branch%3Amain) 開啟最新一次執行，下載 `LayerSmith-win-x64`，解壓後執行 `LayerSmith.exe`。已包含 .NET，不必另外安裝。
@@ -125,7 +129,7 @@ dotnet run -c Release --project tools/LayerSmith.Samples -- benchmark           
 - 懸空寬度在水平間距（0.8 mm）以內時不會有支撐，也不會另外警告。
 - 未縫合的面若方向與相鄰的面相反，不會自動翻正；該層列為錯誤並禁止輸出。
 - 內建的起始 G-code 沒有擠料線，也沒有裙邊，第一段外牆可能缺料。可在「設定 → 印表機」的起始 G-code 自行加入擠料線。
-- 尚未在實體印表機上試印，G-code 也尚未在第三方檢視器中開啟。
+- 尚未在實體印表機上試印。
 
 ## 使用的套件
 
