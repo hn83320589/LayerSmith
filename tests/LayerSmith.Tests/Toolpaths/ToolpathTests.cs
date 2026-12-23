@@ -387,6 +387,10 @@ public class SupportTests
     }
 
     [Fact]
+    public void NarrowTopOfASlopeSupport_IsNotReported() => Assert.All(
+        TestSlices.Generate(ModelFactory.Overhang(60), new PrintSettings()).Paths, l => Assert.Null(l.Unsupported));
+
+    [Fact]
     public void SupportLines_KeepTheGapIncludingTheirWidth() => Property.Check(1301, 40, random =>
     {
         var mesh = RandomShapes.Solid(random);

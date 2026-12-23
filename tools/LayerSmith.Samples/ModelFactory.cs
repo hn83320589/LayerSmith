@@ -129,6 +129,14 @@ public static class ModelFactory
         return new Mesh(cube.Vertices, cube.Triangles[..2].Concat(cube.Triangles[4..]).ToArray());
     }
 
+    /// <summary>球體側面切掉一塊，開口超過 100 條邊，無法自動補面。</summary>
+    public static Mesh SphereWithLargeHole()
+    {
+        var sphere = Sphere(10, 200, 100);
+        return new Mesh(sphere.Vertices, sphere.Triangles.Where(t =>
+            Math.Max(sphere.Vertices[t.A].X, Math.Max(sphere.Vertices[t.B].X, sphere.Vertices[t.C].X)) < 16).ToArray());
+    }
+
     public static Mesh PartlyFlipped()
     {
         var sphere = Sphere(10, 32, 16);

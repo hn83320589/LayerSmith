@@ -28,7 +28,37 @@ public static class ToolpathGenerator
             result[i] = GenerateLayer(slices, i, support[i], settings);
             layerDone?.Invoke();
         });
+        IgnoreMissesAboveSupport(result);
         return result;
+    }
+
+    /// <summary>
+    /// 支撐頂端常比線寬窄而放不下線，但下方幾層就有支撐，只差一兩層高，不需要警告。
+    /// 由下往上檢查，只保留一路到底都沒有支撐線的區域。
+    /// </summary>
+    private static void IgnoreMissesAboveSupport(LayerToolpaths[] layers)
+    {
+        var carried = Region.Empty; // 前一層中，本身有線或下方有線可依靠的支撐區域。
+        for (int i = 0; i < layers.Length; i++)
+        {
+            if (layers[i].Unsupported is not { } missed)
+            {
+                carried = layers[i].Support;
+                continue;
+            }
+
+            var remaining = Region.Empty;
+            foreach (var part in missed.Region.Split())
+            {
+                if (part.Intersect(carried).IsEmpty)
+                {
+                    remaining = remaining.Union(part);
+                }
+            }
+
+            carried = layers[i].Support.Subtract(remaining);
+            layers[i] = layers[i] with { Unsupported = remaining.IsEmpty ? null : new UnsupportedArea(i, remaining.AreaMm2, remaining) };
+        }
     }
 
     private static LayerToolpaths GenerateLayer(IReadOnlyList<SliceResult> slices, int layer, Region support, PrintSettings settings)
@@ -79,7 +109,7 @@ public static class ToolpathGenerator
 
         UnsupportedArea? AddSupport(Region region)
         {
-            double missed = 0;
+            var missed = Region.Empty;
             foreach (var part in region.Split())
             {
                 int before = paths.Count;
@@ -88,11 +118,11 @@ public static class ToolpathGenerator
                 AddLines(part.Offset(-width / 2), PathKind.Support, settings.SupportSpacing, SupportLineAngle, SupportGroup);
                 if (paths.Count == before && part.AreaMm2 >= SupportGenerator.MinOverhangAreaMm2)
                 {
-                    missed += part.AreaMm2;
+                    missed = missed.Union(part);
                 }
             }
 
-            return missed > 0 ? new UnsupportedArea(layer, missed) : null;
+            return missed.IsEmpty ? null : new UnsupportedArea(layer, missed.AreaMm2, missed);
         }
     }
 

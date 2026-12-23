@@ -1,0 +1,382 @@
+[
+  {
+    "fileName": "cube.stl",
+    "description": "20 mm 方塊",
+    "unit": "Millimeter",
+    "layers": 99,
+    "volume": 8000,
+    "areas": [
+      {
+        "layer": 0,
+        "areaMm2": 400
+      },
+      {
+        "layer": 50,
+        "areaMm2": 400
+      },
+      {
+        "layer": 98,
+        "areaMm2": 400
+      }
+    ],
+    "repairs": [],
+    "warnings": [],
+    "hasSupport": false,
+    "canExport": true
+  },
+  {
+    "fileName": "sphere.stl",
+    "description": "直徑 20 mm 球體",
+    "unit": "Millimeter",
+    "layers": 99,
+    "volume": 4181.3192,
+    "areas": [
+      {
+        "layer": 10,
+        "areaMm2": 122.6436
+      },
+      {
+        "layer": 48,
+        "areaMm2": 313.5241
+      }
+    ],
+    "repairs": [],
+    "warnings": [],
+    "hasSupport": true,
+    "canExport": true
+  },
+  {
+    "fileName": "hollow-cube.stl",
+    "description": "含 10 mm 空腔的方塊",
+    "unit": "Millimeter",
+    "layers": 99,
+    "volume": 7000,
+    "areas": [
+      {
+        "layer": 10,
+        "areaMm2": 400
+      },
+      {
+        "layer": 50,
+        "areaMm2": 300
+      }
+    ],
+    "repairs": [
+      {
+        "kind": "MultipleShells",
+        "status": "Information",
+        "count": 2
+      },
+      {
+        "kind": "CavityShell",
+        "status": "Information",
+        "count": 1
+      }
+    ],
+    "warnings": [],
+    "hasSupport": true,
+    "canExport": true
+  },
+  {
+    "fileName": "stairs.stl",
+    "description": "四階階梯",
+    "unit": "Millimeter",
+    "layers": 99,
+    "volume": 10000,
+    "areas": [
+      {
+        "layer": 10,
+        "areaMm2": 800
+      },
+      {
+        "layer": 30,
+        "areaMm2": 600
+      },
+      {
+        "layer": 60,
+        "areaMm2": 400
+      },
+      {
+        "layer": 90,
+        "areaMm2": 200
+      }
+    ],
+    "repairs": [],
+    "warnings": [],
+    "hasSupport": false,
+    "canExport": true
+  },
+  {
+    "fileName": "overhang-45.stl",
+    "description": "45° 斜面，不需支撐",
+    "unit": "Millimeter",
+    "layers": 74,
+    "volume": 6750,
+    "areas": [
+      {
+        "layer": 50,
+        "areaMm2": 504
+      }
+    ],
+    "repairs": [],
+    "warnings": [],
+    "hasSupport": false,
+    "canExport": true
+  },
+  {
+    "fileName": "overhang-60.stl",
+    "description": "60° 斜面，需要支撐",
+    "unit": "Millimeter",
+    "layers": 74,
+    "volume": 8397.1143,
+    "areas": [
+      {
+        "layer": 50,
+        "areaMm2": 653.3384
+      }
+    ],
+    "repairs": [],
+    "warnings": [],
+    "hasSupport": true,
+    "canExport": true
+  },
+  {
+    "fileName": "thin-wall.stl",
+    "description": "底座上的 0.3 mm 薄片，窄於線寬",
+    "unit": "Millimeter",
+    "layers": 59,
+    "volume": 660,
+    "shellVolume": 666,
+    "areas": [
+      {
+        "layer": 5,
+        "areaMm2": 300
+      },
+      {
+        "layer": 30,
+        "areaMm2": 6
+      }
+    ],
+    "repairs": [
+      {
+        "kind": "MultipleShells",
+        "status": "Information",
+        "count": 2
+      },
+      {
+        "kind": "OverlappingShells",
+        "status": "Information",
+        "count": 1
+      }
+    ],
+    "warnings": [
+      {
+        "kind": "ThinWall",
+        "firstLayer": 10,
+        "lastLayer": 58,
+        "maxValue": 6
+      }
+    ],
+    "hasSupport": false,
+    "canExport": true
+  },
+  {
+    "fileName": "overlapping-shells.stl",
+    "description": "兩個重疊的方塊",
+    "unit": "Millimeter",
+    "layers": 49,
+    "volume": 7000,
+    "shellVolume": 8000,
+    "areas": [
+      {
+        "layer": 20,
+        "areaMm2": 700
+      }
+    ],
+    "repairs": [
+      {
+        "kind": "MultipleShells",
+        "status": "Information",
+        "count": 2
+      },
+      {
+        "kind": "OverlappingShells",
+        "status": "Information",
+        "count": 1
+      }
+    ],
+    "warnings": [],
+    "hasSupport": false,
+    "canExport": true
+  },
+  {
+    "fileName": "hole.stl",
+    "description": "缺少頂面的方塊",
+    "unit": "Millimeter",
+    "layers": 99,
+    "volume": 8000,
+    "areas": [
+      {
+        "layer": 50,
+        "areaMm2": 400
+      }
+    ],
+    "repairs": [
+      {
+        "kind": "Hole",
+        "status": "Fixed",
+        "count": 1
+      }
+    ],
+    "warnings": [],
+    "hasSupport": false,
+    "canExport": true
+  },
+  {
+    "fileName": "flipped.stl",
+    "description": "五分之一的面內外相反的球體",
+    "unit": "Millimeter",
+    "layers": 99,
+    "volume": 4121.9417,
+    "areas": [
+      {
+        "layer": 48,
+        "areaMm2": 310.916
+      }
+    ],
+    "repairs": [
+      {
+        "kind": "InconsistentOrientation",
+        "status": "Fixed",
+        "count": 192
+      }
+    ],
+    "warnings": [],
+    "hasSupport": true,
+    "canExport": true
+  },
+  {
+    "fileName": "t-cantilever.stl",
+    "description": "T 形懸臂，兩側需要支撐",
+    "unit": "Millimeter",
+    "layers": 124,
+    "volume": 6000,
+    "areas": [
+      {
+        "layer": 50,
+        "areaMm2": 150
+      },
+      {
+        "layer": 110,
+        "areaMm2": 600
+      }
+    ],
+    "repairs": [],
+    "warnings": [],
+    "hasSupport": true,
+    "canExport": true
+  },
+  {
+    "fileName": "islands.stl",
+    "description": "同一底板上的九座島嶼",
+    "unit": "Millimeter",
+    "layers": 69,
+    "volume": 9608,
+    "shellVolume": 10184,
+    "areas": [
+      {
+        "layer": 5,
+        "areaMm2": 2500
+      },
+      {
+        "layer": 20,
+        "areaMm2": 576
+      },
+      {
+        "layer": 60,
+        "areaMm2": 128
+      }
+    ],
+    "repairs": [
+      {
+        "kind": "MultipleShells",
+        "status": "Information",
+        "count": 10
+      },
+      {
+        "kind": "OverlappingShells",
+        "status": "Information",
+        "count": 9
+      }
+    ],
+    "warnings": [],
+    "hasSupport": false,
+    "canExport": true
+  },
+  {
+    "fileName": "large-hole.stl",
+    "description": "側面大開口的球體，無法自動修復，禁止輸出",
+    "unit": "Millimeter",
+    "layers": 99,
+    "volume": 0,
+    "areas": [],
+    "repairs": [
+      {
+        "kind": "Hole",
+        "status": "NotFixed",
+        "count": 1
+      }
+    ],
+    "warnings": [
+      {
+        "kind": "OpenContour",
+        "firstLayer": 9,
+        "lastLayer": 89
+      }
+    ],
+    "hasSupport": true,
+    "canExport": false
+  },
+  {
+    "fileName": "stairs-inch.obj",
+    "description": "以英吋為單位的 OBJ 階梯",
+    "unit": "Inch",
+    "layers": 99,
+    "volume": 10000,
+    "areas": [
+      {
+        "layer": 10,
+        "areaMm2": 800
+      },
+      {
+        "layer": 90,
+        "areaMm2": 200
+      }
+    ],
+    "repairs": [],
+    "warnings": [],
+    "hasSupport": false,
+    "canExport": true
+  },
+  {
+    "fileName": "large-500k.stl",
+    "description": "50 萬個三角形、500 層的曲面模型",
+    "unit": "Millimeter",
+    "layers": 500,
+    "volume": 525603.7759,
+    "areas": [
+      {
+        "layer": 100,
+        "areaMm2": 5070.9794
+      },
+      {
+        "layer": 250,
+        "areaMm2": 7879.22
+      }
+    ],
+    "repairs": [],
+    "warnings": [],
+    "hasSupport": true,
+    "canExport": true
+  }
+]
