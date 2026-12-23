@@ -5,8 +5,8 @@ namespace LayerSmith.Core.Repair;
 /// <summary>走訪破洞邊界，並以總面積最小的三角化補面。</summary>
 internal static class HoleFiller
 {
-    /// <summary>一個破洞的邊界，頂點依網格邊的方向排列。</summary>
-    public sealed record Hole(int[] Loop, bool IsClosed);
+    /// <summary>一個破洞的邊界。HalfEdges 依序相接，Loop 為各半邊的起點。</summary>
+    public sealed record Hole(int[] HalfEdges, int[] Loop, bool IsClosed);
 
     public static List<Hole> FindHoles(Triangle[] triangles, EdgeTable edges)
     {
@@ -19,15 +19,15 @@ internal static class HoleFiller
                 continue;
             }
 
-            var loop = new List<int>();
+            var halfEdges = new List<int>();
             int current = start;
             while (current >= 0 && visited.Add(current))
             {
-                loop.Add(EdgeTable.Ends(triangles, current).From);
+                halfEdges.Add(current);
                 current = NextBoundary(triangles, edges, current);
             }
 
-            holes.Add(new Hole([.. loop], current == start));
+            holes.Add(new Hole([.. halfEdges], [.. halfEdges.Select(h => EdgeTable.Ends(triangles, h).From)], current == start));
         }
 
         return holes;

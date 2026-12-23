@@ -1,5 +1,6 @@
 using LayerSmith.Core.Geometry;
 using LayerSmith.Core.Import;
+using LayerSmith.Core.Slicing;
 
 namespace LayerSmith.Core.Repair;
 
@@ -72,7 +73,10 @@ public static class MeshRepairer
         var (holes, filled) = FillHoles(vertices, ref triangles, ref edges, ref shells, issues, cancellation);
 
         cancellation.ThrowIfCancellationRequested();
-        var shellInfo = OrientByNesting(vertices, triangles, edges, shells, issues, out bool anyFlipped);
+        var remaining = HoleFiller.FindHoles(triangles, edges);
+        shells = MergeAcrossSeams(vertices, triangles, shells, ref remaining);
+        var volumes = ShellVolume.Compute(vertices, triangles, edges, shells, remaining);
+        var shellInfo = OrientByNesting(vertices, triangles, volumes, shells, issues, out bool anyFlipped);
         if (anyFlipped)
         {
             edges = EdgeTable.Build(triangles);
@@ -103,12 +107,32 @@ public static class MeshRepairer
         List<MeshIssue> issues, CancellationToken cancellation)
     {
         var holes = HoleFiller.FindHoles(triangles, edges);
+        if (holes.Count == 0)
+        {
+            return (0, 0);
+        }
+
+        var seams = SeamFinder.Find(vertices, triangles, holes);
+        var volumes = ShellVolume.Compute(vertices, triangles, edges, shells, holes);
         var added = new List<Triangle>();
-        var fixedLoops = new List<Vec3[]>();
-        foreach (var hole in holes)
+        List<Vec3[]> fixedLoops = [], seamLoops = [], flatLoops = [];
+        for (int i = 0; i < holes.Count; i++)
         {
             cancellation.ThrowIfCancellationRequested();
+            var hole = holes[i];
             var outline = hole.Loop.Append(hole.Loop[0]).Select(v => vertices[v]).ToArray();
+            if (seams[i] is not null)
+            {
+                seamLoops.Add(outline);
+                continue;
+            }
+
+            if (hole.IsClosed && volumes[shells.ShellOf[hole.HalfEdges[0] / 3]].IsFlat)
+            {
+                flatLoops.Add(outline); // 補了只會得到沒有厚度的雙層面，切片時無聲消失。
+                continue;
+            }
+
             string? reason =
                 !hole.IsClosed ? "邊界碰到被多個面共用的邊"
                 : hole.Loop.Length > MaxFillableHoleEdges ? $"邊界有 {hole.Loop.Length} 條邊，超過自動補面上限 {MaxFillableHoleEdges} 條"
@@ -129,6 +153,19 @@ public static class MeshRepairer
             issues.Add(new(IssueKind.Hole, IssueStatus.NotFixed, 1, $"有 1 個破洞無法修復：{reason}。", [outline]));
         }
 
+        if (seamLoops.Count > 0)
+        {
+            issues.Add(new(IssueKind.Hole, IssueStatus.NotFixed, seamLoops.Count,
+                $"有 {seamLoops.Count} 圈邊界彼此貼近但沒有相連；切片時會逐層接合 {Slicer.MaxJoinableGapMm} mm 以內的細縫。",
+                Limited(seamLoops)));
+        }
+
+        if (flatLoops.Count > 0)
+        {
+            issues.Add(new(IssueKind.Hole, IssueStatus.NotFixed, flatLoops.Count,
+                $"有 {flatLoops.Count} 片面沒有厚度，也沒有和其他面相連，無法修復。", Limited(flatLoops)));
+        }
+
         if (fixedLoops.Count > 0)
         {
             issues.Add(new(IssueKind.Hole, IssueStatus.Fixed, fixedLoops.Count, $"補好了 {fixedLoops.Count} 個破洞。", fixedLoops));
@@ -141,18 +178,31 @@ public static class MeshRepairer
         return (holes.Count, fixedLoops.Count);
     }
 
+    /// <summary>
+    /// 隔著未縫合接縫的殼屬於同一個物體，合併後再一起判斷方向與巢狀關係。
+    /// 接縫的另一側已有面，因此從 holes 移除，計算體積時不再虛擬封口。
+    /// </summary>
+    private static ShellBuilder MergeAcrossSeams(
+        Vec3[] vertices, Triangle[] triangles, ShellBuilder shells, ref List<HoleFiller.Hole> holes)
+    {
+        var all = holes;
+        var seams = SeamFinder.Find(vertices, triangles, holes);
+        var pairs = seams.SelectMany((others, i) => (others ?? []).Select(j => (ShellOf(i), ShellOf(j)))).Where(p => p.Item1 != p.Item2).ToArray();
+        holes = [.. all.Where((_, i) => seams[i] is null)];
+        return pairs.Length > 0 ? shells.Merge(pairs) : shells;
+
+        int ShellOf(int hole) => shells.ShellOf[all[hole].HalfEdges[0] / 3];
+    }
+
     /// <summary>依巢狀深度決定每個殼的方向：偶數層體積為正，奇數層為負。</summary>
     private static Shell[] OrientByNesting(
-        Vec3[] vertices, Triangle[] triangles, EdgeTable edges, ShellBuilder shells, List<MeshIssue> issues, out bool anyFlipped)
+        Vec3[] vertices, Triangle[] triangles, ShellVolume[] volumes, ShellBuilder shells, List<MeshIssue> issues, out bool anyFlipped)
     {
         int count = shells.ShellCount;
         var members = Enumerable.Range(0, count).Select(_ => new List<Triangle>()).ToArray();
-        var closed = Enumerable.Repeat(true, count).ToArray();
         for (int t = 0; t < triangles.Length; t++)
         {
-            int shell = shells.ShellOf[t];
-            members[shell].Add(triangles[t]);
-            closed[shell] &= edges.Mate[t * 3] >= 0 && edges.Mate[t * 3 + 1] >= 0 && edges.Mate[t * 3 + 2] >= 0;
+            members[shells.ShellOf[t]].Add(triangles[t]);
         }
 
         var meshes = Array.ConvertAll(members, m => Compact(vertices, m));
@@ -162,10 +212,10 @@ public static class MeshRepairer
         int inverted = 0;
         for (int s = 0; s < count; s++)
         {
-            double volume = meshes[s].SignedVolume();
-            invert[s] = volume != 0 && volume > 0 == (nesting.Depth[s] % 2 == 1);
+            double volume = volumes[s].Signed;
+            invert[s] = !volumes[s].IsFlat && volume > 0 == (nesting.Depth[s] % 2 == 1);
             inverted += invert[s] ? 1 : 0;
-            result[s] = new Shell(members[s].Count, nesting.Depth[s], closed[s], invert[s] ? -volume : volume);
+            result[s] = new Shell(members[s].Count, nesting.Depth[s], volumes[s].IsClosed, invert[s] ? -volume : volume);
         }
 
         anyFlipped = inverted > 0;
@@ -232,6 +282,8 @@ public static class MeshRepairer
             return compact;
         }
     }
+
+    private static List<Vec3[]> Limited(List<Vec3[]> loops) => [.. loops.Take(MaxLocationsPerIssue)];
 
     private static List<Vec3[]> Outlines(Vec3[] vertices, IEnumerable<Triangle> triangles) =>
         [.. triangles.Take(MaxLocationsPerIssue).Select(t => new[] { vertices[t.A], vertices[t.B], vertices[t.C], vertices[t.A] })];

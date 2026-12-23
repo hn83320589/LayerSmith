@@ -130,6 +130,40 @@ public sealed class TriangleBvh
         return best;
     }
 
+    /// <summary>包圍盒與指定範圍相交的三角形。</summary>
+    public IEnumerable<int> TrianglesIn(Bounds3 box)
+    {
+        if (_nodes.Count == 0)
+        {
+            yield break;
+        }
+
+        var stack = new Stack<int>([0]);
+        while (stack.TryPop(out int index))
+        {
+            var node = _nodes[index];
+            if (!node.Bounds.Intersects(box))
+            {
+                continue;
+            }
+
+            if (node.Left >= 0)
+            {
+                stack.Push(node.Left);
+                stack.Push(node.Right);
+                continue;
+            }
+
+            for (int i = node.Start; i < node.Start + node.Count; i++)
+            {
+                if (BoundsOf(_order[i]).Intersects(box))
+                {
+                    yield return _order[i];
+                }
+            }
+        }
+    }
+
     /// <summary>兩個曲面是否互相穿越（僅接觸不算，需呼叫端先錯開）。</summary>
     public bool Crosses(TriangleBvh other)
     {

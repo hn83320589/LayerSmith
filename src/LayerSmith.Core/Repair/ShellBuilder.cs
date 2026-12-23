@@ -88,4 +88,40 @@ internal sealed class ShellBuilder
 
         return new ShellBuilder { ShellOf = shellOf, ShellCount = shells, Flipped = flipped, Unorientable = unorientable };
     }
+
+    /// <summary>把指定的殼兩兩合併成同一個，重新編號。只在回報無法統一方向的殼之後使用。</summary>
+    public ShellBuilder Merge(IEnumerable<(int A, int B)> pairs)
+    {
+        var parent = Enumerable.Range(0, ShellCount).ToArray();
+        foreach (var (a, b) in pairs)
+        {
+            int x = Root(a), y = Root(b);
+            parent[Math.Max(x, y)] = Math.Min(x, y);
+        }
+
+        var number = new int[ShellCount];
+        int count = 0;
+        for (int s = 0; s < ShellCount; s++)
+        {
+            number[s] = Root(s) == s ? count++ : number[Root(s)];
+        }
+
+        return new ShellBuilder
+        {
+            ShellOf = Array.ConvertAll(ShellOf, s => number[s]),
+            ShellCount = count,
+            Flipped = Flipped,
+            Unorientable = [.. Unorientable.Select(s => number[s]).Distinct()],
+        };
+
+        int Root(int s)
+        {
+            while (parent[s] != s)
+            {
+                s = parent[s] = parent[parent[s]];
+            }
+
+            return s;
+        }
+    }
 }
