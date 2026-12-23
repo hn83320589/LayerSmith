@@ -32,6 +32,31 @@ jobs:
           name: test-results
           path: artifacts/test-results
 
+  # 共用 runner 的速度不穩定，因此只記錄數據，不擋下合併；正式判定在本機執行。
+  performance:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - name: 建置
+        run: dotnet build -c Release
+      - name: 匯入到輸出
+        run: |
+          New-Item -ItemType Directory -Force artifacts/performance | Out-Null
+          dotnet run -c Release --no-build --project tools/LayerSmith.Samples -- benchmark | Tee-Object artifacts/performance/benchmark.txt
+          Get-Content artifacts/performance/benchmark.txt | Add-Content $env:GITHUB_STEP_SUMMARY
+      - name: 效能測試
+        run: dotnet test -c Release --no-build --results-directory artifacts/performance --report-xunit-trx --filter-trait "Category=Performance"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: performance
+          path: artifacts/performance
+
   publish:
     runs-on: windows-latest
     timeout-minutes: 20
@@ -46,3 +71,9 @@ jobs:
         with:
           name: LayerSmith-win-x64
           path: artifacts/LayerSmith-win-x64
+      - name: 產生範例模型（含 50 萬面大型模型）
+        run: dotnet run -c Release --project tools/LayerSmith.Samples -- generate artifacts/samples --large
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: LayerSmith-samples
+          path: artifacts/samples
