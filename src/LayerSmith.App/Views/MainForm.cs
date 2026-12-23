@@ -51,7 +51,7 @@ internal sealed class MainForm : Form, IMainView, IDialogs, IUiDispatcher
         side.Controls.AddRange([ModelPanel, PlacementPanel, SlicePanel]);
         var center = new Panel { Dock = DockStyle.Fill, BackColor = Color.White };
         center.Controls.AddRange([Scene, Preview]);
-        var status = new StatusStrip { SizingGrip = true };
+        var status = new StatusStrip { SizingGrip = true, Font = Ui.Body };
         status.Items.Add(_status);
         Controls.AddRange([center, side, bar, status]);
     }
@@ -129,16 +129,5 @@ internal sealed class MainForm : Form, IMainView, IDialogs, IUiDispatcher
 
     private static Label Caption(string text) => new() { Text = text, AutoSize = true, Margin = new Padding(8, 10, 0, 0) };
 
-    private RadioButton StepButton(string text, WorkStep step)
-    {
-        var button = new RadioButton
-        {
-            Text = text, Appearance = Appearance.Button, AutoSize = true, AutoCheck = false, Padding = new Padding(12, 4, 12, 4), Margin = new Padding(3),
-            FlatStyle = FlatStyle.Flat, Font = new Font(Ui.Body, FontStyle.Bold),
-        };
-        button.FlatAppearance.BorderColor = Theme.Grid;
-        button.FlatAppearance.CheckedBackColor = Color.FromArgb(214, 232, 240);
-        button.Click += (_, _) => StepRequested?.Invoke(step);
-        return button;
-    }
+    private RadioButton StepButton(string text, WorkStep step) => Ui.Tab(text, () => StepRequested?.Invoke(step));
 }

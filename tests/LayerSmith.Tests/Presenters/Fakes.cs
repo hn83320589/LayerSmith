@@ -176,6 +176,7 @@ internal sealed class FakePreviewView : IPreviewView
     public event Action<double>? ProgressChanged;
 
     public int LayerCount { get; private set; }
+    public PlanExtent Extent { get; private set; }
     public LayerView? Layer { get; private set; }
     public string Caption { get; private set; } = "";
     public (int Layer, double Progress) Sliders { get; private set; }
@@ -184,7 +185,7 @@ internal sealed class FakePreviewView : IPreviewView
     public void SetProgress(double progress) => ProgressChanged!(progress);
 
     public void ShowEmpty() => (LayerCount, Layer) = (0, null);
-    public void ShowPlan(int layerCount, BuildVolume volume) => LayerCount = layerCount;
+    public void ShowPlan(int layerCount, BuildVolume volume, PlanExtent extent) => (LayerCount, Extent) = (layerCount, extent);
     public void ShowLayer(LayerView layer, string caption) => (Layer, Caption) = (layer, caption);
     public void ShowSliders(int layer, double progress) => Sliders = (layer, progress);
 }

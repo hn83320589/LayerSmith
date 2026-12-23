@@ -10,6 +10,7 @@ internal static class Theme
     public static readonly Color Grid = Color.FromArgb(218, 220, 216);
     public static readonly Color BedEdge = Color.FromArgb(140, 145, 140);
     public static readonly Color Accent = Color.FromArgb(0, 95, 135);
+    public static readonly Color Selected = Color.FromArgb(214, 232, 240);
     public static readonly Color Panel = Color.FromArgb(245, 246, 244);
     public static readonly Color Ok = Color.FromArgb(20, 115, 60);
     public static readonly Color Error = Color.FromArgb(185, 28, 28);

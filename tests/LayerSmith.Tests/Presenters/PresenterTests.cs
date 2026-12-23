@@ -32,6 +32,7 @@ public class ImportFlowTests : IDisposable
         string path = _app.WriteFile("cube.stl", StlWriter.ToBinary(ModelFactory.Cube(20)));
         await _app.Models.ImportAsync([path], LengthUnit.Millimeter);
         Assert.Equal(["cube.stl"], _app.ModelView.Names);
+        Assert.Equal("共 1 個模型。", _app.MainView.Status);
         Assert.Contains("沒有發現問題", _app.ModelView.Summary);
         Assert.Contains("20 × 20 × 20 mm", _app.ModelView.Summary);
         Assert.Equal((WorkStep.Import, true, true), _app.MainView.State);
@@ -218,6 +219,7 @@ public class SliceFlowTests : IDisposable
         Assert.Contains("99 層", _app.SliceView.Summary);
         Assert.Equal((true, false, true), _app.SliceView.State);
         Assert.Equal(99, _app.PreviewView.LayerCount);
+        Assert.Equal(new PlanExtent(100.225, 100.225, 119.775, 119.775), _app.PreviewView.Extent);
         Assert.Equal(1, _app.SliceView.Progress[^1]);
         Assert.Equal(_app.SliceView.Progress.Order(), _app.SliceView.Progress);
     }

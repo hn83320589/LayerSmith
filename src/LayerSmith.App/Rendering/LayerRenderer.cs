@@ -9,8 +9,11 @@ namespace LayerSmith.App.Rendering;
 /// <summary>底板座標與畫面像素的對應；畫面 Y 軸向下，因此需要翻轉。</summary>
 internal readonly record struct Viewport(double CenterXMm, double CenterYMm, double PixelsPerMm)
 {
-    public static Viewport Fit(BuildVolume volume, Size size) =>
-        new(volume.X / 2, volume.Y / 2, Math.Max(0.1, Math.Min(size.Width / volume.X, size.Height / volume.Y) * 0.94));
+    private const double MarginMm = 5;
+
+    public static Viewport Fit(PlanExtent e, Size size) => new(
+        (e.MinX + e.MaxX) / 2, (e.MinY + e.MaxY) / 2,
+        Math.Clamp(Math.Min(size.Width / (e.MaxX - e.MinX + 2 * MarginMm), size.Height / (e.MaxY - e.MinY + 2 * MarginMm)), 0.1, 400));
 
     public PointF ToScreen(double xMm, double yMm, Size size) =>
         new((float)(size.Width / 2.0 + (xMm - CenterXMm) * PixelsPerMm), (float)(size.Height / 2.0 - (yMm - CenterYMm) * PixelsPerMm));

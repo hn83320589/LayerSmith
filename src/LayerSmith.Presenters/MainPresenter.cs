@@ -21,7 +21,11 @@ public sealed class MainPresenter
         view.PrinterChosen += name => Choose(workspace.Library with { SelectedPrinter = name });
         view.MaterialChosen += name => Choose(workspace.Library with { SelectedMaterial = name });
         workspace.LibraryChanged += ShowProfiles;
-        workspace.ModelsChanged += Refresh;
+        workspace.ModelsChanged += () =>
+        {
+            Refresh();
+            ShowModelStatus();
+        };
         workspace.PreviewChanged += Refresh;
     }
 
@@ -46,7 +50,7 @@ public sealed class MainPresenter
         }
 
         Refresh();
-        _view.ShowStatus("請匯入 STL 或 OBJ 模型開始。");
+        ShowModelStatus();
         if (warning is not null)
         {
             _dialogs.ShowError(warning);
@@ -115,6 +119,8 @@ public sealed class MainPresenter
 
         _view.ShowStep(_step, CanPlace, CanSlice);
     }
+
+    private void ShowModelStatus() => _view.ShowStatus(CanPlace ? $"共 {_workspace.Models.Count} 個模型。" : "請匯入 STL 或 OBJ 模型開始。");
 
     private void ShowProfiles()
     {

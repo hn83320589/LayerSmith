@@ -126,6 +126,22 @@ public interface ISliceView
     void ShowResult(string summary, IReadOnlyList<ResultRow> rows);
 }
 
+/// <summary>所有路徑的平面範圍，單位為公釐。</summary>
+public readonly record struct PlanExtent(double MinX, double MinY, double MaxX, double MaxY)
+{
+    public static PlanExtent Of(PrintPlan plan)
+    {
+        int minX = int.MaxValue, minY = int.MaxValue, maxX = int.MinValue, maxY = int.MinValue;
+        foreach (var p in plan.Layers.SelectMany(l => l.Paths).SelectMany(p => p.Points))
+        {
+            (minX, minY, maxX, maxY) = (Math.Min(minX, p.X), Math.Min(minY, p.Y), Math.Max(maxX, p.X), Math.Max(maxY, p.Y));
+        }
+
+        const double unit = GridPoint.UnitsPerMm;
+        return minX > maxX ? default : new PlanExtent(minX / unit, minY / unit, maxX / unit, maxY / unit);
+    }
+}
+
 /// <summary>層內進度：前 CompletePaths 條已完成，下一條畫到第 Segments 段後再到 Head。</summary>
 public readonly record struct LayerCut(int CompletePaths, int Segments, GridPoint Head);
 
@@ -142,8 +158,8 @@ public interface IPreviewView
 
     void ShowEmpty();
 
-    /// <summary>載入新的列印計畫，並把畫面範圍設為底板大小。</summary>
-    void ShowPlan(int layerCount, BuildVolume volume);
+    /// <summary>載入新的列印計畫，並讓畫面剛好容納所有路徑。</summary>
+    void ShowPlan(int layerCount, BuildVolume volume, PlanExtent extent);
 
     void ShowLayer(LayerView layer, string caption);
 

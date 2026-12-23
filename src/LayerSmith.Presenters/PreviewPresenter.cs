@@ -76,7 +76,7 @@ public sealed class PreviewPresenter
         }
 
         (_layer, _progress) = (0, 1);
-        _view.ShowPlan(content.Plan.Layers.Count, _workspace.Volume);
+        _view.ShowPlan(content.Plan.Layers.Count, _workspace.Volume, PlanExtent.Of(content.Plan));
         Show();
     }
 

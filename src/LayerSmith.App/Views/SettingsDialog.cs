@@ -77,9 +77,22 @@ internal sealed class SettingsDialog : Form, ISettingsView
         foreach (var field in fields)
         {
             _fields.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            var editor = CreateEditor(field);
+            var hint = new Label { Text = field.Hint, AutoSize = true, ForeColor = Theme.Muted, Margin = new Padding(8, 8, 3, 3) };
             _fields.Controls.Add(new Label { Text = field.Label, AutoSize = true, Margin = new Padding(3, 8, 12, 3) });
-            _fields.Controls.Add(CreateEditor(field));
-            _fields.Controls.Add(new Label { Text = field.Hint, AutoSize = true, ForeColor = Theme.Muted, Margin = new Padding(8, 8, 3, 3) });
+            if (field.Kind == FieldKind.Multiline) // 多行內容需要寬度，說明改放在上一列。
+            {
+                _fields.Controls.Add(hint);
+                _fields.SetColumnSpan(hint, 2);
+                _fields.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+                _fields.Controls.Add(editor);
+                _fields.SetColumnSpan(editor, 3);
+            }
+            else
+            {
+                _fields.Controls.Add(editor);
+                _fields.Controls.Add(hint);
+            }
         }
 
         _fields.RowStyles.Add(new RowStyle(SizeType.AutoSize));
@@ -112,13 +125,5 @@ internal sealed class SettingsDialog : Form, ISettingsView
         return box;
     }
 
-    private RadioButton PageButton(string text, SettingsPage page)
-    {
-        var button = new RadioButton
-        {
-            Text = text, Appearance = Appearance.Button, AutoSize = true, AutoCheck = false, Padding = new Padding(10, 4, 10, 4), FlatStyle = FlatStyle.System,
-        };
-        button.Click += (_, _) => PageChosen?.Invoke(page);
-        return button;
-    }
+    private RadioButton PageButton(string text, SettingsPage page) => Ui.Tab(text, () => PageChosen?.Invoke(page));
 }

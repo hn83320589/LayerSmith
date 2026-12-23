@@ -44,8 +44,12 @@ internal sealed class ModelPanel : UserControl, IModelView
     public void ShowModels(IReadOnlyList<string> names, int selected)
     {
         _updating = true;
-        _models.Items.Clear();
-        _models.Items.AddRange([.. names]);
+        if (!names.SequenceEqual(_models.Items.Cast<string>())) // 選取時不可重建清單，否則會打斷正在進行的選取。
+        {
+            _models.Items.Clear();
+            _models.Items.AddRange([.. names]);
+        }
+
         _models.SelectedIndex = selected;
         _updating = false;
         _remove.Enabled = selected >= 0;

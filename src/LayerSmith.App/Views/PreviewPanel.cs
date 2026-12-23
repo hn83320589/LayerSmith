@@ -57,7 +57,7 @@ internal sealed class PreviewPanel : UserControl, IPreviewView
         _canvas.Show(null);
     }
 
-    public void ShowPlan(int layerCount, BuildVolume volume)
+    public void ShowPlan(int layerCount, BuildVolume volume, PlanExtent extent)
     {
         _updating = true;
         _layer.Value = 0;
@@ -65,7 +65,7 @@ internal sealed class PreviewPanel : UserControl, IPreviewView
         _layer.LargeChange = Math.Max(1, layerCount / 20);
         _updating = false;
         (_layer.Enabled, _progress.Enabled) = (true, true);
-        _canvas.SetVolume(volume);
+        _canvas.SetPlan(volume, extent);
     }
 
     public void ShowLayer(LayerView layer, string caption)
@@ -111,6 +111,7 @@ internal sealed class PreviewPanel : UserControl, IPreviewView
     {
         private readonly LayerRenderer _renderer = new();
         private BuildVolume _volume = new(220, 220, 250);
+        private PlanExtent _extent;
         private Viewport? _viewport; // null 表示自動配合視窗大小。
         private LayerView? _layer;
         private Point _last;
@@ -123,9 +124,9 @@ internal sealed class PreviewPanel : UserControl, IPreviewView
             AccessibleName = "逐層預覽（滾輪縮放、拖曳平移、點兩下還原）";
         }
 
-        private Viewport Current => _viewport ?? Viewport.Fit(_volume, ClientSize);
+        private Viewport Current => _viewport ?? Viewport.Fit(_extent, ClientSize);
 
-        public void SetVolume(BuildVolume volume) => (_volume, _viewport) = (volume, null);
+        public void SetPlan(BuildVolume volume, PlanExtent extent) => (_volume, _extent, _viewport) = (volume, extent, null);
 
         public void Show(LayerView? layer)
         {

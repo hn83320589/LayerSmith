@@ -59,7 +59,7 @@ internal sealed class MessageList : ListBox
 
         var message = (Message)Items[e.Index];
         bool selected = e.State.HasFlag(DrawItemState.Selected);
-        using (var back = new SolidBrush(selected ? Color.FromArgb(214, 232, 240) : BackColor))
+        using (var back = new SolidBrush(selected ? Theme.Selected : BackColor))
         {
             e.Graphics.FillRectangle(back, e.Bounds);
         }

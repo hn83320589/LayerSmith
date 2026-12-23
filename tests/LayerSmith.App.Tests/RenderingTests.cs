@@ -68,7 +68,7 @@ public class RenderingTests
         using var target = new Bitmap(CanvasSize.Width, CanvasSize.Height);
         using var g = Graphics.FromImage(target);
         using var renderer = new LayerRenderer();
-        var fit = Viewport.Fit(Volume, CanvasSize);
+        var fit = Viewport.Fit(new PlanExtent(0, 0, Volume.X, Volume.Y), CanvasSize);
         Render(plan.Layers[0], fit); // 第一次包含 JIT 編譯，不代表使用時的速度。
         foreach (var (name, viewport) in new[] { ("全景", fit), ("放大", new Viewport(110, 110, 9)) })
         {

@@ -7,13 +7,12 @@ namespace LayerSmith.App.Views;
 /// <summary>步驟 2 的左側面板。</summary>
 internal sealed class PlacementPanel : UserControl, IPlacementView
 {
+    private const string LayFlatText = "選一個面貼平底板";
+
     private readonly NumericUpDown _x = Number("X 位置", -5000, 5000), _y = Number("Y 位置", -5000, 5000);
     private readonly NumericUpDown _scale = Number("縮放比例", 0.1m, 100000), _angle = Number("旋轉角度", -360, 360);
     private readonly Label _size = Ui.Note();
-    private readonly CheckBox _layFlat = new()
-    {
-        Text = "選一個面貼平底板", Appearance = Appearance.Button, AutoSize = true, AutoCheck = false, Padding = new Padding(8, 4, 8, 4), FlatStyle = FlatStyle.System,
-    };
+    private readonly Button _layFlat;
     private readonly MessageList _warnings = new() { AccessibleName = "擺放警告" };
     private readonly Panel _editors;
     private bool _updating;
@@ -31,7 +30,7 @@ internal sealed class PlacementPanel : UserControl, IPlacementView
                 Scaled?.Invoke((double)_scale.Value);
             }
         };
-        _layFlat.Click += (_, _) => LayFlatToggled?.Invoke();
+        _layFlat = Ui.Action(LayFlatText, () => LayFlatToggled?.Invoke());
         _editors = Ui.Stack(
             null,
             Ui.Title("位置（mm）"), Ui.Row(Caption("X"), _x, Caption("Y"), _y), Ui.Row(Ui.Action("移到中央", () => CenterRequested?.Invoke())),
@@ -70,11 +69,7 @@ internal sealed class PlacementPanel : UserControl, IPlacementView
     public void ShowWarnings(IReadOnlyList<string> warnings) =>
         _warnings.Show(warnings.Count == 0 ? [(MessageTone.Ok, "位置沒有問題。")] : warnings.Select(w => (MessageTone.Warning, w)));
 
-    public void ShowLayFlatActive(bool active)
-    {
-        _layFlat.Checked = active;
-        _layFlat.Text = active ? "請在 3D 畫面點選要朝下的面（再按一次取消）" : "選一個面貼平底板";
-    }
+    public void ShowLayFlatActive(bool active) => _layFlat.Text = active ? "請點選要朝下的面（按此取消）" : LayFlatText;
 
     private void NotifyMoved()
     {

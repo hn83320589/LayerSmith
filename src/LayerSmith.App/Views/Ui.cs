@@ -35,6 +35,20 @@ internal static class Ui
         DropDownStyle = ComboBoxStyle.DropDownList, Width = width, AccessibleName = accessibleName, Anchor = AnchorStyles.Left, Margin = new Padding(3),
     };
 
+    /// <summary>分頁或步驟按鈕；是否選取由呼叫端決定。</summary>
+    public static RadioButton Tab(string text, Action click)
+    {
+        var button = new RadioButton
+        {
+            Text = text, Appearance = Appearance.Button, AutoSize = true, AutoCheck = false, FlatStyle = FlatStyle.Flat,
+            Font = new Font(Body, FontStyle.Bold), Padding = new Padding(12, 4, 12, 4), Margin = new Padding(3), TextAlign = ContentAlignment.MiddleCenter,
+        };
+        button.FlatAppearance.BorderColor = Theme.Grid;
+        button.FlatAppearance.CheckedBackColor = Theme.Selected;
+        button.Click += (_, _) => click();
+        return button;
+    }
+
     /// <summary>由左至右、會自動換行的一列。</summary>
     public static FlowLayoutPanel Row(params Control[] controls)
     {
@@ -48,10 +62,10 @@ internal static class Ui
     {
         var stack = new TableLayoutPanel { ColumnCount = 1, Dock = DockStyle.Fill, Padding = new Padding(10, 4, 10, 10) };
         stack.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        foreach (var control in controls)
+        for (int row = 0; row < controls.Length; row++)
         {
-            stack.RowStyles.Add(control == stretch ? new RowStyle(SizeType.Percent, 100) : new RowStyle(SizeType.AutoSize));
-            stack.Controls.Add(control);
+            stack.RowStyles.Add(controls[row] == stretch ? new RowStyle(SizeType.Percent, 100) : new RowStyle(SizeType.AutoSize));
+            stack.Controls.Add(controls[row], 0, row); // 指定列號，否則隱藏某列時後面的控制項會往前遞補。
         }
 
         return stack;
